@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>微积分重要定理交互讲解</title>
+    <!-- 使用国内可访问的CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- 使用系统字体，避免Google Fonts -->
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif;
+        }
+        h1, h2, h3, .theorem-title {
+            font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "SimSun", serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        .tab-active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, #667eea, #764ba2);
+        }
+        .math-box {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            border-left: 4px solid #667eea;
+        }
+        canvas {
+            border-radius: 12px;
+        }
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: white;
+            transition: width 0.3s;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+        .accordion-content.open {
+            max-height: 2000px;
+        }
+        .pulse-dot {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- 导航栏 -->
+    <nav class="gradient-bg text-white py-4 px-6 fixed w-full top-0 z-50 shadow-lg">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold">📐 微积分定理讲解</h1>
+            <div class="hidden md:flex space-x-6">
+                <a href="#home" class="nav-link hover:text-purple-200 transition">首页</a>
+                <a href="#theorems" class="nav-link hover:text-purple-200 transition">定理列表</a>
+                <a href="#interactive" class="nav-link hover:text-purple-200 transition">交互演示</a>
+                <a href="#quiz" class="nav-link hover:text-purple-200 transition">知识测验</a>
+            </div>
+            <button id="menuBtn" class="md:hidden text-2xl">☰</button>
+        </div>
+    </nav>
+
+    <!-- 移动端菜单 -->
+    <div id="mobileMenu" class="fixed inset-0 bg-black/80 z-40 hidden">
+        <div class="bg-white w-64 h-full p-6">
+            <div class="flex justify-end mb-6">
+                <button id="closeMenu" class="text-2xl">✕</button>
+            </div>
+            <div class="flex flex-col space-y-4">
+                <a href="#home" class="text-lg text-gray-700 hover:text-purple-600">首页</a>
+                <a href="#theorems" class="text-lg text-gray-700 hover:text-purple-600">定理列表</a>
+                <a href="#interactive" class="text-lg text-gray-700 hover:text-purple-600">交互演示</a>
+                <a href="#quiz" class="text-lg text-gray-700 hover:text-purple-600">知识测验</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 首页英雄区 -->
+    <section id="home" class="gradient-bg min-h-screen flex items-center justify-center pt-16">
+        <div class="text-center text-white px-6">
+            <h1 class="text-4xl md:text-6xl font-bold mb-6">微积分核心定理</h1>
+            <p class="text-xl md:text-2xl mb-4 opacity-90">交互式学习体验</p>
+            <p class="text-lg opacity-80 max-w-2xl mx-auto mb-8">
+                探索微积分中最重要的定理，通过可视化交互深入理解数学之美
+            </p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="#theorems" class="bg-white text-purple-600 px-8 py-3 rounded-full font-semibold hover:bg-purple-100 transition shadow-lg">
+                    开始学习 →
+                </a>
+                <a href="#interactive" class="border-2 border-white text-white px-8 py-3 rounded-full font-semibold hover:bg-white/10 transition">
+                    交互演示
+                </a>
+            </div>
+            <div class="mt-16 animate-bounce">
+                <span class="text-4xl">↓</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 定理列表 -->
+    <section id="theorems" class="py-20 px-6">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-4 text-gray-800">核心定理</h2>
+            <p class="text-center text-gray-600 mb-12">点击卡片展开详细内容</p>
+            
+            <div class="space-y-6">
+                <!-- 定理1: 微积分基本定理 -->
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden card-hover">
+                    <div class="accordion-header p-6 cursor-pointer flex justify-between items-center" onclick="toggleAccordion(this)">
+                        <div class="flex items-center gap-4">
+                            <span class="text-4xl">∫</span>
+                            <div>
+                                <h3 class="text-2xl font-bold text-gray-800">微积分基本定理</h3>
+                                <p class="text-gray-600">牛顿-莱布尼茨公式</p>
+                            </div>
+                        </div>
+                        <span class="accordion-icon text-2xl text-purple-600 transition-transform duration-300">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="p-6 pt-0 border-t">
+                            <!-- 标签页 -->
+                            <div class="flex flex-wrap gap-2 mb-6">
+                                <button class="tab-btn tab-active px-4 py-2 rounded-full text-sm font-medium" data-tab="history1">历史背景</button>
+                                <button class="tab-btn px-4 py-2 rounded-full text-sm font-medium bg-gray-200" data-tab="formula1">公式推导</button>
+                                <button class="tab-btn px-4 py-2 rounded-full text-sm font-medium bg-gray-200" data-tab="application1">应用实例</button>
+                            </div>
+                            
+                            <!-- 历史背景 -->
+                            <div id="history1" class="tab-content">
+                                <div class="grid md:grid-cols-2 gap-6">
+                                    <div>
+                                        <h4 class="text-xl font-bold mb-4 text-purple-600">📜 历史发展</h4>
+                                        <p class="text-gray-700 leading-relaxed mb-4">
+                                            微积分基本定理是数学史上最重要的发现之一，它揭示了微分与积分之间的深刻联系。
+                                        </p>
+                                        <div class="space-y-3">
+                                            <div class="flex items-start gap-3">
+                                                <span class="bg-purple-100 text-purple-600 px-2 py-1 rounded text-sm font-bold">1665</span>
+                                                <p class="text-gray-600">牛顿发现了微积分基本定理的雏形</p>
+                                            </div>
+                                            <div class="flex items-start gap-3">
+                                                <span class="bg-purple-100 text-purple-600 px-2 py-1 rounded text-sm font-bold">1675</span>
+                                                <p class="text-gray-600">莱布尼茨独立发现并发表了积分符号∫</p>
+                                            </div>
+                                            <div class="flex items-start gap-3">
+                                                <span class="bg-purple-100 text-purple-600 px-2 py-1 rounded text-sm font-bold">1823</span>
+                                                <p class="text-gray-600">柯西给出了严格的证明</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="bg-gradient-to-br from-purple-50 to-blue-50 p-6 rounded-xl">
+                                        <h4 class="text-xl font-bold mb-4 text-purple-600">👨‍🔬 数学家简介</h4>
+                                        <div class="space-y-4">
+                                            <div class="flex items-center gap-4">
+                                                <div class="w-16 h-16 bg-purple-200 rounded-full flex items-center justify-center text-2xl">🍎</div>
+                                                <div>
+                                                    <h5 class="font-bold">艾萨克·牛顿</h5>
+                                                    <p class="text-sm text-gray-600">1643-1727，英国</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center gap-4">
+                                                <div class="w-16 h-16 bg-blue-200 rounded-full flex items-center justify-center text-2xl">📐</div>
+                                                <div>
+                                                    <h5 class="font-bold">戈特弗里德·莱布尼茨</h5>
+                                                    <p class="text-sm text-gray-600">1646-1716，德国</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 公式推导 -->
+                            <div id="formula1" class="tab-content hidden">
+                                <h4 class="text-xl font-bold mb-4 text-purple-600">📝 定理表述</h4>
+                                <div class="math-box p-6 rounded-xl mb-6">
+                                    <p class="text-lg mb-4">设 \(f(x)\) 在 \([a,b]\) 上连续，\(F(x)\) 是 \(f(x)\) 的一个原函数，则：</p>
+                                    <p class="text-2xl text-center my-4">\[\int_a^b f(x)dx = F(b) - F(a)\]</p>
+                                </div>
+                                
+                                <h4 class="text-xl font-bold mb-4 text-purple-600">🔍 推导过程</h4>
+                                <div class="space-y-4">
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <p class="font-bold text-purple-600 mb-2">第一步：定义积分上限函数</p>
+                                        <p>\[\Phi(x) = \int_a^x f(t)dt\]</p>
+                                    </div>
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <p class="font-bold text-purple-600 mb-2">第二步：证明 \(\Phi'(x) = f(x)\)</p>
+                                        <p>由积分中值定理可得：\[\Phi'(x) = \lim_{h \to 0}\frac{\Phi(x+h)-\Phi(x)}{h} = f(x)\]</p>
+                                    </div>
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <p class="font-bold text-purple-600 mb-2">第三步：得出结论</p>
+                                        <p>由于 \(\Phi(x)\) 和 \(F(x)\) 都是 \(f(x)\) 的原函数，所以：</p>
+                                        <p>\[F(x) = \Phi(x) + C\]</p>
+                                        <p>代入边界条件即得牛顿-莱布尼茨公式。</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 应用实例 -->
+                            <div id="application1" class="tab-content hidden">
+                                <h4 class="text-xl font-bold mb-4 text-purple-600">🎯 典型应用</h4>
+                                <div class="grid md:grid-cols-2 gap-6">
+                                    <div class="bg-green-50 p-6 rounded-xl border border-green-200">
+                                        <h5 class="font-bold text-green-700 mb-3">例1：计算定积分</h5>
+                                        <p class="mb-2">计算 \(\int_0^1 x^2 dx\)</p>
+                                        <div class="bg-white p-4 rounded-lg mt-3">
+                                            <p><strong>解：</strong></p>
+                                            <p>\[\int_0^1 x^2 dx = \left[\frac{x^3}{3}\right]_0^1 = \frac{1}{3} - 0 = \frac{1}{3}\]</p>
+                                        </div>
+                                    </div>
+                                    <div class="bg-blue-50 p-6 rounded-xl border border-blue-200">
+                                        <h5 class="font-bold text-blue-700 mb-3">例2：计算面积</h5>
+                                        <p class="mb-2">求 \(y = x^2\) 与 x 轴在 \([0,2]\) 围成的面积</p>
+                                        <div class="bg-white p-4 rounded-lg mt-3">
+                                            <p><strong>解：</strong></p>
+                                            <p>\[S = \int_0^2 x^2 dx = \left[\frac{x^3}{3}\right]_0^2 = \frac{8}{3}\]</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-6 p-4 bg-yellow-50 rounded-xl border border-yellow-200">
+                                    <h5 class="font-bold text-yellow-700 mb-2">💡 实际应用</h5>
+                                    <ul class="list-disc list-inside text-gray-700 space-y-2">
+                                        <li>物理学：计算变力做功、求解运动轨迹</li>
+                                        <li>工程学：计算不规则物体的体积和质心</li>
+                                        <li>经济学：计算消费者剩余和生产者剩余</li>
+                                        <li>概率统计：计算概率密度函数的累积分布</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 定理2: 拉格朗日中值定理 -->
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden card-hover">
+                    <div class="accordion-header p-6 cursor-pointer flex justify-between items-center" onclick="toggleAccordion(this)">
+                        <div class="flex items-center gap-4">
+                            <span class="text-4xl">📈</span>
+                            <div>
+                                <h3 class="text-2xl font-bold text-gray-800">拉格朗日中值定理</h3>
+                                <p class="text-gray-600">微分中值定理的核心</p>
+                            </div>
+                        </div>
+                        <span class="accordion-icon text-2xl text-purple-600 transition-transform duration-300">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="p-6 pt-0 border-t">
+                            <div class="flex flex-wrap gap-2 mb-6">
+                                <button class="tab-btn tab-active px-4 py-2 rounded-full text-sm font-medium" data-tab="history2">历史背景</button>
+                                <button class="tab-btn px-4 py-2 rounded-full text-sm font-medium bg-gray-200" data-tab="formula2">公式推导</button>
+                                <button class="tab-btn px-4 py-2 rounded-full text-sm font-medium bg-gray-200" data-tab="application2">应用实例</button>
+                            </div>
+                            
+                            <div id="history2" class="tab-content">
+                                <div class="grid md:grid-cols-2 gap-6">
+                                    <div>
+                                        <h4 class="text-xl font-bold mb-4 text-purple-600">📜 历史发展</h4>
+                                        <p class="text-gray-700 leading-relaxed mb-4">
+                                            拉格朗日中值定理由法国数学家约瑟夫·拉格朗日于1797年首次明确表述，是微分学中最重要的定理之一。
+                                        </p>
+                                        <div class="bg-purple-50 p-4 rounded-xl">
+                                            <h5 class="font-bold mb-2">🌟 定理的意义</h5>
+                                            <p class="text-gray-600">该定理建立了函数值的差与导数之间的联系，是证明许多其他定理的重要工具。</p>
+                                        </div>
+                                    </div>
+                                    <div class="bg-gradient-to-br from-blue-50 to-purple-50 p-6 rounded-xl">
+                                        <h4 class="text-xl font-bold mb-4 text-purple-600">👨‍🔬 拉格朗日</h4>
+                                        <div class="flex items-center gap-4 mb-4">
+                                            <div class="w-20 h-20 bg-blue-200 rounded-full flex items-center justify-center text-3xl">🎓</div>
+                                            <div>
+                                                <h5 class="font-bold">约瑟夫·拉格朗日</h5>
+                                                <p class="text-sm text-gray-600">1736-1813，法国-意大利</p>
+                                            </div>
+                                        </div>
+                                        <p class="text-gray-600 text-sm">18世纪最伟大的数学家之一，在分析力学、数论、微分方程等领域都有重要贡献。</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div id="formula2" class="tab-content hidden">
+                                <h4 class="text-xl font-bold mb-4 text-purple-600">📝 定理表述</h4>
+                                <div class="math-box p-6 rounded-xl mb-6">
+                                    <p class="text-lg mb-4">设 \(f(x)\) 在 \([a,b]\) 上连续，在 \((a,b)\) 内可导，则至少存在一点 \(\xi \in (a,b)\)，使得：</p>
+                                    <p class="text-2xl text-center my-4">\[f'(\xi) = \frac{f(b) - f(a)}{b - a}\]</p>
+                                </div>
+                                
+                                <h4 class="text-xl font-bold mb-4 text-purple-600">🔍 几何意义</h4>
+                                <div class="bg-blue-50 p-4 rounded-xl mb-4">
+                                    <p class="text-gray-700">曲线上至少存在一点，该点的切线平行于两端点的连线（割线）。</p>
+                                </div>
+                                
+                                <h4 class="text-xl font-bold mb-4 text-purple-600">🔍 证明思路</h4>
+                                <div class="space-y-3">
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <p class="font-bold text-purple-600 mb-2">构造辅助函数</p>
+                                        <p>\[\varphi(x) = f(x) - \frac{f(b)-f(a)}{b-a}(x-a)\]</p>
+                                    </div>
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <p class="font-bold text-purple-600 mb-2">应用罗尔定理</p>
+                                        <p>由于 \(\varphi(a) = \varphi(b) = f(a)\)，根据罗尔定理，存在 \(\xi \in (a,b)\) 使得 \(\varphi'(\xi) = 0\)</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div id="application2" class="tab-content hidden">
+                                <h4 class="text-xl font-bold mb-4 text-purple-600">🎯 应用场景</h4>
+                                <div class="grid md:grid-cols-2 gap-6">
+                                    <div class="bg-green-50 p-6 rounded-xl border border-green-200">
+                                        <h5 class="font-bold text-green-700 mb-3">证明不等式</h5>
+                                        <p class="mb-2">证明：当 \(x > 0\) 时，\(\ln(1+x) < x\)</p>
+                                        <div class="bg-white p-4 rounded-lg mt-3 text-sm">
+                                            <p><strong>证明：</strong>设 \(f(t) = \ln(1+t)\)，在 \([0,x]\) 上应用拉格朗日中值定理</p>
+                                            <p>\[\ln(1+x) - \ln 1 = \frac{1}{1+\xi} \cdot x < x\]</p>
+                                        </div>
+                                    </div>
+                                    <div class="bg-orange-50 p-6 rounded-xl border border-orange-200">
+                                        <h5 class="font-bold text-orange-700 mb-3">估计误差</h5>
+                                        <p class="mb-2">在数值计算中估计截断误差</p>
+                                        <div class="bg-white p-4 rounded-lg mt-3 text-sm">
+                                            <p>利用中值定理可以精确估计函数值的误差范围，在工程计算中非常有用。</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 定理3: 罗尔定理 -->
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden card-hover">
+                    <div class="accordion-header p-6 cursor-pointer flex justify-between items-center" onclick="toggleAccordion(this)">
+                        <div class="flex items-center gap-4">
+                            <span class="text-4xl">🎢</span>
+                            <div>
+                                <h3 class="text-2xl font-bold text-gray-800">罗尔定理</h3>
+                                <p class="text-gray-600">中值定理的特殊情况</p>
+                            </div>
+                        </div>
+                        <span class="accordion-icon text-2xl text-purple-600 transition-transform duration-300">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="p-6 pt-0 border-t">
+                            <div class="math-box p-6 rounded-xl mb-6">
+                                <h4 class="text-xl font-bold mb-4 text-purple-600">📝 定理表述</h4>
+                                <p class="text-lg mb-4">设 \(f(x)\) 满足：</p>
+                                <ol class="list-decimal list-inside mb-4 space-y-2">
+                                    <li>在 \([a,b]\) 上连续</li>
+                                    <li>在 \((a,b)\) 内可导</li>
+                                    <li>\(f(a) = f(b)\)</li>
+                                </ol>
+                                <p class="mb-2">则至少存在一点 \(\xi \in (a,b)\)，使得：</p>
+                                <p class="text-2xl text-center my-4">\[f'(\xi) = 0\]</p>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded-xl">
+                                <h5 class="font-bold text-blue-700 mb-2">🎯 几何意义</h5>
+                                <p class="text-gray-700">如果曲线两端点高度相同，则曲线上至少有一点的切线是水平的。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 定理4: 泰勒公式 -->
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden card-hover">
+                    <div class="accordion-header p-6 cursor-pointer flex justify-between items-center" onclick="toggleAccordion(this)">
+                        <div class="flex items-center gap-4">
+                            <span class="text-4xl">∑</span>
+                            <div>
+                                <h3 class="text-2xl font-bold text-gray-800">泰勒公式</h3>
+                                <p class="text-gray-600">函数的多项式逼近</p>
+                            </div>
+                        </div>
+                        <span class="accordion-icon text-2xl text-purple-600 transition-transform duration-300">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="p-6 pt-0 border-t">
+                            <div class="math-box p-6 rounded-xl mb-6">
+                                <h4 class="text-xl font-bold mb-4 text-purple-600">📝 泰勒展开式</h4>
+                                <p class="text-xl text-center my-4">\[f(x) = \sum_{n=0}^{\infty} \frac{f^{(n)}(a)}{n!}(x-a)^n\]</p>
+                            </div>
+                            <h4 class="text-xl font-bold mb-4 text-purple-600">🌟 常用展开式</h4>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <p class="font-bold mb-2">\(e^x\) 的展开</p>
+                                    <p>\[e^x = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots\]</p>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <p class="font-bold mb-2">\(\sin x\) 的展开</p>
+                                    <p>\[\sin x = x - \frac{x^3}{3!} + \frac{x^5}{5!} - \cdots\]</p>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <p class="font-bold mb-2">\(\cos x\) 的展开</p>
+                                    <p>\[\cos x = 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \cdots\]</p>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <p class="font-bold mb-2">\(\ln(1+x)\) 的展开</p>
+                                    <p>\[\ln(1+x) = x - \frac{x^2}{2} + \frac{x^3}{3} - \cdots\]</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 交互演示区 -->
+    <section id="interactive" class="py-20 px-6 bg-gradient-to-b from-purple-50 to-white">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-4 text-gray-800">交互式演示</h2>
+            <p class="text-center text-gray-600 mb-12">通过可视化理解微积分定理</p>
+            
+            <div class="grid lg:grid-cols-2 gap-8">
+                <!-- 拉格朗日中值定理演示 -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold mb-4 text-purple-600">📈 拉格朗日中值定理可视化</h3>
+                    <canvas id="mvtCanvas" width="500" height="350" class="w-full bg-gray-900 mb-4"></canvas>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">选择函数:</label>
+                            <select id="functionSelect" class="w-full p-2 border rounded-lg" onchange="updateMVT()">
+                                <option value="quadratic">f(x) = x² - 2x + 1</option>
+                                <option value="cubic">f(x) = x³ - 3x</option>
+                                <option value="sin">f(x) = sin(x)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">调整区间 [a, b]:</label>
+                            <div class="flex gap-4">
+                                <div class="flex-1">
+                                    <label class="text-xs text-gray-500">a = <span id="aValue">0</span></label>
+                                    <input type="range" id="aSlider" min="-3" max="2" step="0.1" value="0" class="w-full" onchange="updateMVT()">
+                                </div>
+                                <div class="flex-1">
+                                    <label class="text-xs text-gray-500">b = <span id="bValue">3</span></label>
+                                    <input type="range" id="bSlider" min="1" max="5" step="0.1" value="3" class="w-full" onchange="updateMVT()">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <p class="text-sm"><strong>ξ 的值：</strong><span id="xiValue" class="text-purple-600 font-bold">1.5</span></p>
+                            <p class="text-sm"><strong>切线斜率 f'(ξ)：</strong><span id="slopeValue" class="text-purple-600 font-bold">1</span></p>
+                            <p class="text-sm"><strong>割线斜率：</strong><span id="secantSlope" class="text-purple-600 font-bold">1</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 积分面积演示 -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold mb-4 text-purple-600">∫ 定积分面积可视化</h3>
+                    <canvas id="integralCanvas" width="500" height="350" class="w-full bg-gray-900 mb-4"></canvas>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">选择函数:</label>
+                            <select id="integralFuncSelect" class="w-full p-2 border rounded-lg" onchange="updateIntegral()">
+                                <option value="x2">f(x) = x²</option>
+                                <option value="sinx">f(x) = sin(x) + 1</option>
+                                <option value="exp">f(x) = e^(-x²/2)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">矩形数量: <span id="rectCount">20</span></label>
+                            <input type="range" id="rectSlider" min="5" max="100" value="20" class="w-full" onchange="updateIntegral()">
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <p class="text-sm"><strong>黎曼和（近似值）：</strong><span id="riemannSum" class="text-green-600 font-bold">0.33</span></p>
+                            <p class="text-sm"><strong>精确积分值：</strong><span id="exactIntegral" class="text-green-600 font-bold">0.333...</span></p>
+                            <p class="text-sm"><strong>误差：</strong><span id="integralError" class="text-orange-600 font-bold">0.003</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 泰勒展开演示 -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mt-8">
+                <h3 class="text-xl font-bold mb-4 text-purple-600">∑ 泰勒展开逼近演示</h3>
+                <canvas id="taylorCanvas" width="800" height="350" class="w-full bg-gray-900 mb-4"></canvas>
+                <div class="grid md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">选择函数:</label>
+                        <select id="taylorFuncSelect" class="w-full p-2 border rounded-lg" onchange="updateTaylor()">
+                            <option value="exp">e^x</option>
+                            <option value="sin">sin(x)</option>
+                            <option value="cos">cos(x)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">展开阶数: <span id="taylorOrder">5</span></label>
+                        <input type="range" id="taylorSlider" min="1" max="15" value="5" class="w-full" onchange="updateTaylor()">
+                    </div>
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <p class="text-sm text-center"><strong>观察泰勒多项式如何逼近原函数</strong></p>
+                        <p class="text-xs text-gray-500 text-center mt-1">增加阶数可以提高逼近精度</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 知识测验 -->
+    <section id="quiz" class="py-20 px-6">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-4 text-gray-800">知识测验</h2>
+            <p class="text-center text-gray-600 mb-12">检验你对微积分定理的理解</p>
+            
+            <div id="quizContainer" class="bg-white rounded-2xl shadow-lg p-8">
+                <div id="quizContent">
+                    <!-- 问题将由JS动态生成 -->
+                </div>
+                <div id="quizResult" class="hidden text-center py-8">
+                    <div class="text-6xl mb-4">🎉</div>
+                    <h3 class="text-2xl font-bold mb-2">测验完成！</h3>
+                    <p class="text-xl">你的得分: <span id="finalScore" class="text-purple-600 font-bold">0</span> / <span id="totalQuestions">5</span></p>
+                    <button onclick="restartQuiz()" class="mt-6 bg-purple-600 text-white px-6 py-3 rounded-full hover:bg-purple-700 transition">
+                        重新测验
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="gradient-bg text-white py-12 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid md:grid-cols-3 gap-8 mb-8">
+                <div>
+                    <h4 class="text-xl font-bold mb-4">📐 微积分定理讲解</h4>
+                    <p class="opacity-80">通过交互式学习，深入理解微积分的核心定理。</p>
+                </div>
+                <div>
+                    <h4 class="text-xl font-bold mb-4">快速链接</h4>
+                    <ul class="space-y-2 opacity-80">
+                        <li><a href="#theorems" class="hover:opacity-100">定理列表</a></li>
+                        <li><a href="#interactive" class="hover:opacity-100">交互演示</a></li>
+                        <li><a href="#quiz" class="hover:opacity-100">知识测验</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-xl font-bold mb-4">📤 分享给老师</h4>
+                    <p class="opacity-80 text-sm mb-3">国内推荐托管平台：</p>
+                    <ul class="text-sm opacity-80 space-y-1 mb-3">
+                        <li>• <strong>Gitee Pages</strong> (码云)</li>
+                        <li>• <strong>Coding Pages</strong></li>
+                        <li>• <strong>腾讯云/阿里云</strong> 静态托管</li>
+                    </ul>
+                    <button onclick="copyLink()" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg transition text-sm">
+                        📋 复制当前链接
+                    </button>
+                    <p id="copyFeedback" class="text-sm mt-2 hidden text-green-300">✓ 链接已复制！</p>
+                </div>
+            </div>
+            <div class="border-t border-white/20 pt-8 text-center opacity-80">
+                <p>© 2024 微积分交互学习平台 | 用于教育目的</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 移动端菜单
+        const menuBtn = document.getElementById('menuBtn');
+        const closeMenu = document.getElementById('closeMenu');
+        const mobileMenu = document.getElementById('mobileMenu');
+        
+        menuBtn.addEventListener('click', () => mobileMenu.classList.remove('hidden'));
+        closeMenu.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        mobileMenu.addEventListener('click', (e) => {
+            if (e.target === mobileMenu) mobileMenu.classList.add('hidden');
+        });
+        
+        // 手风琴效果
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            const icon = header.querySelector('.accordion-icon');
+            content.classList.toggle('open');
+            icon.style.transform = content.classList.contains('open') ? 'rotate(180deg)' : 'rotate(0)';
+        }
+        
+        // 标签页切换
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const parent = this.closest('.accordion-content');
+                parent.querySelectorAll('.tab-btn').forEach(b => {
+                    b.classList.remove('tab-active');
+                    b.classList.add('bg-gray-200');
+                });
+                this.classList.add('tab-active');
+                this.classList.remove('bg-gray-200');
+                
+                parent.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+                parent.querySelector('#' + this.dataset.tab).classList.remove('hidden');
+            });
+        });
+        
+        // 拉格朗日中值定理可视化
+        const mvtCanvas = document.getElementById('mvtCanvas');
+        const mvtCtx = mvtCanvas.getContext('2d');
+        
+        function getFunctionData(type) {
+            switch(type) {
+                case 'quadratic':
+                    return {
+                        f: x => x*x - 2*x + 1,
+                        df: x => 2*x - 2,
+                        label: 'x² - 2x + 1'
+                    };
+                case 'cubic':
+                    return {
+                        f: x => x*x*x - 3*x,
+                        df: x => 3*x*x - 3,
+                        label: 'x³ - 3x'
+                    };
+                case 'sin':
+                    return {
+                        f: x => Math.sin(x),
+                        df: x => Math.cos(x),
+                        label: 'sin(x)'
+                    };
+            }
+        }
+        
+        function updateMVT() {
+            const funcType = document.getElementById('functionSelect').value;
+            const a = parseFloat(document.getElementById('aSlider').value);
+            const b = parseFloat(document.getElementById('bSlider').value);
+            
+            document.getElementById('aValue').textContent = a.toFixed(1);
+            document.getElementById('bValue').textContent = b.toFixed(1);
+            
+            const funcData = getFunctionData(funcType);
+            const f = funcData.f;
+            const df = funcData.df;
+            
+            // 计算割线斜率
+            const secantSlope = (f(b) - f(a)) / (b - a);
+            
+            // 找到使f'(xi) = 割线斜率的点（数值求解）
+            let xi = a;
+            for (let x = a + 0.01; x < b; x += 0.01) {
+                if (Math.abs(df(x) - secantSlope) < Math.abs(df(xi) - secantSlope)) {
+                    xi = x;
+                }
+            }
+            
+            document.getElementById('xiValue').textContent = xi.toFixed(3);
+            document.getElementById('slopeValue').textContent = df(xi).toFixed(3);
+            document.getElementById('secantSlope').textContent = secantSlope.toFixed(3);
+            
+            drawMVT(f, df, a, b, xi, secantSlope);
+        }
+        
+        function drawMVT(f, df, a, b, xi, secantSlope) {
+            const width = mvtCanvas.width;
+            const height = mvtCanvas.height;
+            
+            mvtCtx.fillStyle = '#1a1a2e';
+            mvtCtx.fillRect(0, 0, width, height);
+            
+            // 坐标转换
+            const scaleX = width / 8;
+            const scaleY = height / 8;
+            const offsetX = width / 2;
+            const offsetY = height / 2;
+            
+            const toCanvasX = x => offsetX + x * scaleX;
+            const toCanvasY = y => offsetY - y * scaleY;
+            
+            // 绘制网格
+            mvtCtx.strokeStyle = '#333';
+            mvtCtx.lineWidth = 1;
+            for (let i = -4; i <= 4; i++) {
+                mvtCtx.beginPath();
+                mvtCtx.moveTo(toCanvasX(i), 0);
+                mvtCtx.lineTo(toCanvasX(i), height);
+                mvtCtx.stroke();
+                
+                mvtCtx.beginPath();
+                mvtCtx.moveTo(0, toCanvasY(i));
+                mvtCtx.lineTo(width, toCanvasY(i));
+                mvtCtx.stroke();
+            }
+            
+            // 绘制坐标轴
+            mvtCtx.strokeStyle = '#666';
+            mvtCtx.lineWidth = 2;
+            mvtCtx.beginPath();
+            mvtCtx.moveTo(0, offsetY);
+            mvtCtx.lineTo(width, offsetY);
+            mvtCtx.moveTo(offsetX, 0);
+            mvtCtx.lineTo(offsetX, height);
+            mvtCtx.stroke();
+            
+            // 绘制函数曲线
+            mvtCtx.strokeStyle = '#00ff88';
+            mvtCtx.lineWidth = 3;
+            mvtCtx.beginPath();
+            for (let px = 0; px < width; px++) {
+                const x = (px - offsetX) / scaleX;
+                const y = f(x);
+                if (px === 0) mvtCtx.moveTo(px, toCanvasY(y));
+                else mvtCtx.lineTo(px, toCanvasY(y));
+            }
+            mvtCtx.stroke();
+            
+            // 绘制割线
+            mvtCtx.strokeStyle = '#ff6b6b';
+            mvtCtx.lineWidth = 2;
+            mvtCtx.setLineDash([5, 5]);
+            mvtCtx.beginPath();
+            mvtCtx.moveTo(toCanvasX(a - 1), toCanvasY(f(a) + secantSlope * (-1)));
+            mvtCtx.lineTo(toCanvasX(b + 1), toCanvasY(f(a) + secantSlope * (b - a + 1)));
+            mvtCtx.stroke();
+            mvtCtx.setLineDash([]);
+            
+            // 绘制切线
+            mvtCtx.strokeStyle = '#ffd93d';
+            mvtCtx.lineWidth = 2;
+            const tangentSlope = df(xi);
+            mvtCtx.beginPath();
+            mvtCtx.moveTo(toCanvasX(xi - 1.5), toCanvasY(f(xi) - tangentSlope * 1.5));
+            mvtCtx.lineTo(toCanvasX(xi + 1.5), toCanvasY(f(xi) + tangentSlope * 1.5));
+            mvtCtx.stroke();
+            
+            // 绘制端点
+            mvtCtx.fillStyle = '#ff6b6b';
+            mvtCtx.beginPath();
+            mvtCtx.arc(toCanvasX(a), toCanvasY(f(a)), 8, 0, Math.PI * 2);
+            mvtCtx.fill();
+            mvtCtx.beginPath();
+            mvtCtx.arc(toCanvasX(b), toCanvasY(f(b)), 8, 0, Math.PI * 2);
+            mvtCtx.fill();
+            
+            // 绘制ξ点
+            mvtCtx.fillStyle = '#ffd93d';
+            mvtCtx.beginPath();
+            mvtCtx.arc(toCanvasX(xi), toCanvasY(f(xi)), 10, 0, Math.PI * 2);
+            mvtCtx.fill();
+            
+            // 标注
+            mvtCtx.fillStyle = '#fff';
+            mvtCtx.font = '14px sans-serif';
+            mvtCtx.fillText('a', toCanvasX(a) - 5, toCanvasY(f(a)) + 25);
+            mvtCtx.fillText('b', toCanvasX(b) - 5, toCanvasY(f(b)) + 25);
+            mvtCtx.fillText('ξ', toCanvasX(xi) - 5, toCanvasY(f(xi)) - 15);
+            
+            // 图例
+            mvtCtx.fillStyle = '#00ff88';
+            mvtCtx.fillRect(10, 10, 20, 3);
+            mvtCtx.fillStyle = '#fff';
+            mvtCtx.fillText('函数曲线', 35, 15);
+            
+            mvtCtx.fillStyle = '#ff6b6b';
+            mvtCtx.fillRect(10, 30, 20, 3);
+            mvtCtx.fillStyle = '#fff';
+            mvtCtx.fillText('割线', 35, 35);
+            
+            mvtCtx.fillStyle = '#ffd93d';
+            mvtCtx.fillRect(10, 50, 20, 3);
+            mvtCtx.fillStyle = '#fff';
+            mvtCtx.fillText('切线 (在ξ处)', 35, 55);
+        }
+        
+        // 定积分可视化
+        const integralCanvas = document.getElementById('integralCanvas');
+        const integralCtx = integralCanvas.getContext('2d');
+        
+        function getIntegralFunc(type) {
+            switch(type) {
+                case 'x2':
+                    return {
+                        f: x => x * x,
+                        integral: (a, b) => (b*b*b - a*a*a) / 3,
+                        a: 0, b: 1
+                    };
+                case 'sinx':
+                    return {
+                        f: x => Math.sin(x) + 1,
+                        integral: (a, b) => -Math.cos(b) + Math.cos(a) + (b - a),
+                        a: 0, b: Math.PI
+                    };
+                case 'exp':
+                    return {
+                        f: x => Math.exp(-x*x/2),
+                        integral: () => Math.sqrt(2 * Math.PI) * 0.3413 * 2, // 近似值
+                        a: -1, b: 1
+                    };
+            }
+        }
+        
+        function updateIntegral() {
+            const funcType = document.getElementById('integralFuncSelect').value;
+            const n = parseInt(document.getElementById('rectSlider').value);
+            
+            document.getElementById('rectCount').textContent = n;
+            
+            const funcData = getIntegralFunc(funcType);
+            const f = funcData.f;
+            const a = funcData.a;
+            const b = funcData.b;
+            
+            // 计算黎曼和
+            const dx = (b - a) / n;
+            let sum = 0;
+            for (let i = 0; i < n; i++) {
+                sum += f(a + i * dx + dx/2) * dx; // 中点法
+            }
+            
+            const exact = funcData.integral(a, b);
+            const error = Math.abs(sum - exact);
+            
+            document.getElementById('riemannSum').textContent = sum.toFixed(4);
+            document.getElementById('exactIntegral').textContent = exact.toFixed(4);
+            document.getElementById('integralError').textContent = error.toFixed(6);
+            
+            drawIntegral(f, a, b, n);
+        }
+        
+        function drawIntegral(f, a, b, n) {
+            const width = integralCanvas.width;
+            const height = integralCanvas.height;
+            
+            integralCtx.fillStyle = '#1a1a2e';
+            integralCtx.fillRect(0, 0, width, height);
+            
+            const margin = 50;
+            const plotWidth = width - 2 * margin;
+            const plotHeight = height - 2 * margin;
+            
+            // 找到y的范围
+            let maxY = 0;
+            for (let x = a; x <= b; x += 0.01) {
+                maxY = Math.max(maxY, f(x));
+            }
+            maxY *= 1.2;
+            
+            const scaleX = plotWidth / (b - a);
+            const scaleY = plotHeight / maxY;
+            
+            const toCanvasX = x => margin + (x - a) * scaleX;
+            const toCanvasY = y => height - margin - y * scaleY;
+            
+            // 绘制矩形
+            const dx = (b - a) / n;
+            for (let i = 0; i < n; i++) {
+                const x = a + i * dx;
+                const midY = f(x + dx/2);
+                
+                integralCtx.fillStyle = 'rgba(102, 126, 234, 0.5)';
+                integralCtx.strokeStyle = 'rgba(102, 126, 234, 0.8)';
+                integralCtx.fillRect(toCanvasX(x), toCanvasY(midY), dx * scaleX, midY * scaleY);
+                integralCtx.strokeRect(toCanvasX(x), toCanvasY(midY), dx * scaleX, midY * scaleY);
+            }
+            
+            // 绘制坐标轴
+            integralCtx.strokeStyle = '#666';
+            integralCtx.lineWidth = 2;
+            integralCtx.beginPath();
+            integralCtx.moveTo(margin, height - margin);
+            integralCtx.lineTo(width - margin, height - margin);
+            integralCtx.moveTo(margin, height - margin);
+            integralCtx.lineTo(margin, margin);
+            integralCtx.stroke();
+            
+            // 绘制函数曲线
+            integralCtx.strokeStyle = '#00ff88';
+            integralCtx.lineWidth = 3;
+            integralCtx.beginPath();
+            for (let x = a; x <= b; x += 0.01) {
+                const px = toCanvasX(x);
+                const py = toCanvasY(f(x));
+                if (x === a) integralCtx.moveTo(px, py);
+                else integralCtx.lineTo(px, py);
+            }
+            integralCtx.stroke();
+            
+            // 标注
+            integralCtx.fillStyle = '#fff';
+            integralCtx.font = '14px sans-serif';
+            integralCtx.fillText('a=' + a.toFixed(1), toCanvasX(a), height - margin + 20);
+            integralCtx.fillText('b=' + b.toFixed(2), toCanvasX(b) - 20, height - margin + 20);
+        }
+        
+        // 泰勒展开可视化
+        const taylorCanvas = document.getElementById('taylorCanvas');
+        const taylorCtx = taylorCanvas.getContext('2d');
+        
+        function factorial(n) {
+            if (n <= 1) return 1;
+            return n * factorial(n - 1);
+        }
+        
+        function getTaylorFunc(type) {
+            switch(type) {
+                case 'exp':
+                    return {
+                        f: x => Math.exp(x),
+                        taylor: (x, n) => {
+                            let sum = 0;
+                            for (let i = 0; i <= n; i++) {
+                                sum += Math.pow(x, i) / factorial(i);
+                            }
+                            return sum;
+                        },
+                        label: 'e^x'
+                    };
+                case 'sin':
+                    return {
+                        f: x => Math.sin(x),
+                        taylor: (x, n) => {
+                            let sum = 0;
+                            for (let i = 0; i <= n; i++) {
+                                sum += Math.pow(-1, i) * Math.pow(x, 2*i+1) / factorial(2*i+1);
+                            }
+                            return sum;
+                        },
+                        label: 'sin(x)'
+                    };
+                case 'cos':
+                    return {
+                        f: x => Math.cos(x),
+                        taylor: (x, n) => {
+                            let sum = 0;
+                            for (let i = 0; i <= n; i++) {
+                                sum += Math.pow(-1, i) * Math.pow(x, 2*i) / factorial(2*i);
+                            }
+                            return sum;
+                        },
+                        label: 'cos(x)'
+                    };
+            }
+        }
+        
+        function updateTaylor() {
+            const funcType = document.getElementById('taylorFuncSelect').value;
+            const order = parseInt(document.getElementById('taylorSlider').value);
+            
+            document.getElementById('taylorOrder').textContent = order;
+            
+            const funcData = getTaylorFunc(funcType);
+            drawTaylor(funcData.f, funcData.taylor, order, funcData.label);
+        }
+        
+        function drawTaylor(f, taylor, order, label) {
+            const width = taylorCanvas.width;
+            const height = taylorCanvas.height;
+            
+            taylorCtx.fillStyle = '#1a1a2e';
+            taylorCtx.fillRect(0, 0, width, height);
+            
+            const scaleX = width / 12;
+            const scaleY = height / 6;
+            const offsetX = width / 2;
+            const offsetY = height / 2;
+            
+            const toCanvasX = x => offsetX + x * scaleX;
+            const toCanvasY = y => offsetY - y * scaleY;
+            
+            // 绘制网格
+            taylorCtx.strokeStyle = '#333';
+            taylorCtx.lineWidth = 1;
+            for (let i = -6; i <= 6; i++) {
+                taylorCtx.beginPath();
+                taylorCtx.moveTo(toCanvasX(i), 0);
+                taylorCtx.lineTo(toCanvasX(i), height);
+                taylorCtx.stroke();
+            }
+            for (let i = -3; i <= 3; i++) {
+                taylorCtx.beginPath();
+                taylorCtx.moveTo(0, toCanvasY(i));
+                taylorCtx.lineTo(width, toCanvasY(i));
+                taylorCtx.stroke();
+            }
+            
+            // 绘制坐标轴
+            taylorCtx.strokeStyle = '#666';
+            taylorCtx.lineWidth = 2;
+            taylorCtx.beginPath();
+            taylorCtx.moveTo(0, offsetY);
+            taylorCtx.lineTo(width, offsetY);
+            taylorCtx.moveTo(offsetX, 0);
+            taylorCtx.lineTo(offsetX, height);
+            taylorCtx.stroke();
+            
+            // 绘制原函数
+            taylorCtx.strokeStyle = '#00ff88';
+            taylorCtx.lineWidth = 3;
+            taylorCtx.beginPath();
+            for (let px = 0; px < width; px++) {
+                const x = (px - offsetX) / scaleX;
+                const y = f(x);
+                if (y > -3 && y < 3) {
+                    if (px === 0) taylorCtx.moveTo(px, toCanvasY(y));
+                    else taylorCtx.lineTo(px, toCanvasY(y));
+                }
+            }
+            taylorCtx.stroke();
+            
+            // 绘制泰勒多项式
+            taylorCtx.strokeStyle = '#ff6b6b';
+            taylorCtx.lineWidth = 2;
+            taylorCtx.beginPath();
+            let started = false;
+            for (let px = 0; px < width; px++) {
+                const x = (px - offsetX) / scaleX;
+                const y = taylor(x, order);
+                if (y > -3 && y < 3) {
+                    if (!started) {
+                        taylorCtx.moveTo(px, toCanvasY(y));
+                        started = true;
+                    } else {
+                        taylorCtx.lineTo(px, toCanvasY(y));
+                    }
+                } else {
+                    started = false;
+                }
+            }
+            taylorCtx.stroke();
+            
+            // 图例
+            taylorCtx.fillStyle = '#00ff88';
+            taylorCtx.fillRect(10, 10, 30, 4);
+            taylorCtx.fillStyle = '#fff';
+            taylorCtx.font = '14px sans-serif';
+            taylorCtx.fillText('原函数 ' + label, 50, 16);
+            
+            taylorCtx.fillStyle = '#ff6b6b';
+            taylorCtx.fillRect(10, 30, 30, 4);
+            taylorCtx.fillStyle = '#fff';
+            taylorCtx.fillText('泰勒多项式 (n=' + order + ')', 50, 36);
+        }
+        
+        // 测验功能
+        const quizData = [
+            {
+                question: "微积分基本定理（牛顿-莱布尼茨公式）建立了什么关系？",
+                options: ["导数与极限", "微分与积分", "连续与可导", "极值与拐点"],
+                correct: 1
+            },
+            {
+                question: "拉格朗日中值定理的几何意义是什么？",
+                options: ["曲线上存在切线水平的点", "曲线上存在切线与割线平行的点", "曲线上存在拐点", "曲线有最大值"],
+                correct: 1
+            },
+            {
+                question: "罗尔定理要求函数满足 f(a) = f(b)，其结论是什么？",
+                options: ["存在点使f(x)=0", "存在点使f'(x)=0", "存在点使f''(x)=0", "不存在极值点"],
+                correct: 1
+            },
+            {
+                question: "sin(x) 的泰勒展开式的前三项是？",
+                options: ["x + x³/3! + x⁵/5!", "x - x³/3! + x⁵/5!", "1 - x²/2! + x⁴/4!", "1 + x + x²/2!"],
+                correct: 1
+            },
+            {
+                question: "增加黎曼和的矩形数量会导致什么结果？",
+                options: ["误差变大", "误差变小，逼近精确积分值", "没有变化", "结果发散"],
+                correct: 1
+            }
+        ];
+        
+        let currentQuestion = 0;
+        let score = 0;
+        
+        function renderQuiz() {
+            const container = document.getElementById('quizContent');
+            const q = quizData[currentQuestion];
+            
+            container.innerHTML = `
+                <div class="mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-sm text-gray-500">问题 ${currentQuestion + 1} / ${quizData.length}</span>
+                        <span class="text-sm text-purple-600 font-bold">得分: ${score}</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-purple-600 h-2 rounded-full transition-all" style="width: ${((currentQuestion) / quizData.length) * 100}%"></div>
+                    </div>
+                </div>
+                <h3 class="text-xl font-bold mb-6">${q.question}</h3>
+                <div class="space-y-3">
+                    ${q.options.map((opt, i) => `
+                        <button onclick="checkAnswer(${i})" class="quiz-option w-full text-left p-4 rounded-xl border-2 border-gray-200 hover:border-purple-400 hover:bg-purple-50 transition">
+                            <span class="font-bold mr-2">${String.fromCharCode(65 + i)}.</span> ${opt}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        function checkAnswer(selected) {
+            const correct = quizData[currentQuestion].correct;
+            const options = document.querySelectorAll('.quiz-option');
+            
+            options.forEach((opt, i) => {
+                opt.disabled = true;
+                if (i === correct) {
+                    opt.classList.add('bg-green-100', 'border-green-500');
+                } else if (i === selected && i !== correct) {
+                    opt.classList.add('bg-red-100', 'border-red-500');
+                }
+            });
+            
+            if (selected === correct) {
+                score++;
+            }
+            
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < quizData.length) {
+                    renderQuiz();
+                } else {
+                    showResult();
+                }
+            }, 1000);
+        }
+        
+        function showResult() {
+            document.getElementById('quizContent').classList.add('hidden');
+            document.getElementById('quizResult').classList.remove('hidden');
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('totalQuestions').textContent = quizData.length;
+        }
+        
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById('quizContent').classList.remove('hidden');
+            document.getElementById('quizResult').classList.add('hidden');
+            renderQuiz();
+        }
+        
+        // 复制链接功能
+        function copyLink() {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                const feedback = document.getElementById('copyFeedback');
+                feedback.classList.remove('hidden');
+                setTimeout(() => feedback.classList.add('hidden'), 2000);
+            });
+        }
+        
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                    mobileMenu.classList.add('hidden');
+                }
+            });
+        });
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            updateMVT();
+            updateIntegral();
+            updateTaylor();
+            renderQuiz();
+            
+            // 触发MathJax重新渲染
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        });
+    </script>
+</body>
+</html>
